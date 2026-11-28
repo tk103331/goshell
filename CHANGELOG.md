@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.8.0] - 2026-11-29
+
+### Added
+
+- A Settings dialog (Command+,), as Kero has one: its General page keeps
+  whether a new local session starts in home or in the folder of the local
+  session shown, and whether a URL Command+clicked in a terminal opens in
+  the built-in web tab or in the system's browser; its Appearance page
+  keeps the system, light or dark
+  appearance, the language and the color themes with a preview of each;
+  its Terminal page keeps the font family, size, weight and line height,
+  copy on select, and a Ghostty theme for the light appearance and one for
+  the dark, each with a live preview; its Sidebar
+  page keeps which sidebars show and whether the files follow the shell's
+  folder; its Notifications page keeps which states notify, the sound, the
+  count on the app icon and whether it bounces. A change applies at once.
+- The light and dark appearances have terminal themes of their own; an
+  older single terminal theme becomes both.
+- A link inside a web tab that asks for a window of its own, as
+  `target="_blank"` does, loads in the same tab rather than the system's
+  browser.
+- Coding agents are recognized from the app a Program Status report names,
+  the title the terminal sets, or the command a local session runs as a
+  resumed one. Claude Code, Codex, Gemini, OpenCode, Copilot, Cursor,
+  Aider, Cline, Qwen, Kimi, Amp, Goose, Droid and Kiro show their logo in
+  the sidebar, from Simple Icons, with the state as a dot on it, or their
+  letter when Simple Icons has none, and their name in the terminal's
+  title bar and its notifications.
+- A session whose program is blocked, failed or done now notifies the
+  user when they look elsewhere: a desktop notification with the
+  program's message, which brings the session forward when clicked, and a
+  bounce of the app's icon for a program that waits or failed. The app
+  icon counts the sessions that need the user.
+- Command+J (Control+Shift+J on Windows and Linux) jumps to the next
+  session that needs the user, a blocked one first, and unfolds its host.
+  The sidebar shows the count beside its search field, and a session's own
+  row shows the program's message under its name.
+- Nothing needs the user: the shortcut says so rather than doing nothing.
+- Next and previous session with Command+Shift+] and [, or Control+PageDown
+  and PageUp elsewhere, and Command+1 to 9 for the session of that place.
+  The Go to Session items are enabled only for the sessions that are open.
+
 ## [0.7.0] - 2026-11-28
 
 ### Added
