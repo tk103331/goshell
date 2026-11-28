@@ -2,14 +2,20 @@ package main
 
 import (
 	"os"
+	"sync/atomic"
 
 	"github.com/egoist/mygo/plugins/terminal"
 	"github.com/egoist/mygo/ui"
 	"goshell/locales"
 )
 
+// tabSeq gives every tab an id of its own, which a notification keeps
+// until the tab's next report replaces it.
+var tabSeq atomic.Int64
+
 // Tab is an open terminal tab.
 type Tab struct {
+	id     int    // the tab's own id, for the notifications about it
 	name   string // the name the tab was given when it was created
 	title  string // the title the program set, if any
 	term   *terminal.Terminal
@@ -31,7 +37,7 @@ func (t *Tab) Name() string {
 // newTab makes a terminal for a new tab, which the caller adds to the
 // window with addTermTab once its connection is set up.
 func (w *Window) newTab(name string, cfg Config, closer func(), opts terminal.Options) (*Tab, *terminal.Terminal, error) {
-	tab := &Tab{name: name, cfg: cfg, closer: closer}
+	tab := &Tab{id: int(tabSeq.Add(1)), name: name, cfg: cfg, closer: closer}
 	// The Program Resume Protocol: every terminal has a token of its own,
 	// in the environment of the first process on its pseudo-terminal, so
 	// that the programs running there can tell the terminal how to bring
@@ -72,11 +78,12 @@ func (w *Window) newTab(name string, cfg Config, closer func(), opts terminal.Op
 			w.findTotal, w.findSel, w.findSearching = s.Total, s.Selected, s.Searching
 		})
 	}
-	opts.Theme, opts.DarkTheme = w.termTheme, nil
-	if w.termTheme == nil {
-		// the terminal and its card read as one surface, in the appearance
-		// the window shows
-		opts.Theme, opts.DarkTheme = termLight, termDark
+	// the terminal and its card read as one surface, in the appearance
+	// the window shows, or in the themes the settings chose
+	opts.Theme, opts.DarkTheme = w.terminalThemes()
+	opts.Font = w.terminalFont()
+	if w.copyOnSelect {
+		opts.CopyOnSelect = terminal.CopyOnSelectClipboard
 	}
 	if opts.Padding == (terminal.Padding{}) {
 		// the card's own room, inside its rounded edge
@@ -85,7 +92,9 @@ func (w *Window) newTab(name string, cfg Config, closer func(), opts terminal.Op
 	term, err := terminal.New(opts)
 	tab.term = term
 	if err == nil {
-		tab.status = newProgramStatus(term, w.invalidate)
+		tab.status = newProgramStatus(term, w.invalidate, func(rec programRecord) {
+			w.noticeProgram(tab, rec)
+		})
 		attachProgramStatus(tab)
 		attachResume(tab, token, w.resume)
 		if cfg == nil {
@@ -126,6 +135,7 @@ func (w *Window) closeTab(tab *Tab) {
 // removeTabRecords takes the tab out of the window, and drops the records
 // of the programs that reported to its terminal when discard is true.
 func (w *Window) removeTabRecords(tab *Tab, discard bool) {
+	w.closeStatusNotification(tab)
 	detachProgramStatus(tab)
 	detachResume(tab, discard)
 	if tab.files != nil && tab.files.src != nil {

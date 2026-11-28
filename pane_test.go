@@ -4,6 +4,26 @@ import (
 	"testing"
 )
 
+func TestWebTabTarget(t *testing.T) {
+	cases := []struct {
+		current, requested, want string
+		ok                       bool
+	}{
+		{"https://docs.example.com/a", "https://github.com/x", "https://github.com/x", true},
+		{"https://docs.example.com/a/b", "../c", "https://docs.example.com/c", true},
+		{"https://docs.example.com/a", "mailto:a@example.com", "", false},
+		{"https://docs.example.com/a", "file:///tmp/x", "", false},
+		{"", "/relative", "", false},
+	}
+	for _, c := range cases {
+		got, ok := webTabTarget(c.current, c.requested)
+		if got != c.want || ok != c.ok {
+			t.Errorf("webTabTarget(%q, %q) = %q, %v; want %q, %v",
+				c.current, c.requested, got, ok, c.want, c.ok)
+		}
+	}
+}
+
 func TestStripLineCol(t *testing.T) {
 	cases := map[string]string{
 		"/src/main.go":        "/src/main.go",
@@ -80,6 +100,16 @@ func TestOpenLink(t *testing.T) {
 	if len(w.paneTabs) != 1 {
 		t.Fatalf("a second tab: %d", len(w.paneTabs))
 	}
+
+	// the system's browser takes a URL the settings leave to it
+	w.linkTarget = "browser"
+	if w.openLink(tab, "https://www.example.com/b") {
+		t.Fatal("the browser mode kept the URL")
+	}
+	if len(w.paneTabs) != 1 {
+		t.Fatalf("the browser mode opened a tab: %d", len(w.paneTabs))
+	}
+	w.linkTarget = ""
 
 	// a file path a command printed opens in the editor
 	tab = &Tab{files: &fileBrowser{src: localFiles{}, path: "/tmp"}}

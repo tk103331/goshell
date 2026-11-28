@@ -47,7 +47,7 @@ func TestParseProgramReport(t *testing.T) {
 }
 
 func TestProgramStatusRecords(t *testing.T) {
-	st := newProgramStatus(nil, nil)
+	st := newProgramStatus(nil, nil, nil)
 	st.apply(programReport{state: statusWorking, app: "deploy"})
 	st.apply(programReport{id: "us-east", state: statusWorking, msg: "Pushing image", progress: 40})
 	st.apply(programReport{id: "eu-west", state: statusBlocked, kind: statusPermission, msg: "Approve?"})
@@ -78,5 +78,50 @@ func TestProgramStatusRecords(t *testing.T) {
 	st.clearActive()
 	if _, ok := st.summary(); ok {
 		t.Fatal("working record survived a prompt")
+	}
+}
+
+func TestProgramStatusNotifiesWhenAttentionArrives(t *testing.T) {
+	var notices []programRecord
+	st := newProgramStatus(nil, nil, func(rec programRecord) {
+		notices = append(notices, rec)
+	})
+
+	// Work that is going on is not news.
+	st.apply(programReport{id: "job", state: statusWorking})
+	if len(notices) != 0 {
+		t.Fatalf("working notified: %+v", notices)
+	}
+
+	// A record that starts to need the user is.
+	st.apply(programReport{id: "job", state: statusDone, msg: "Built"})
+	if len(notices) != 1 || notices[0].state != statusDone || notices[0].msg != "Built" {
+		t.Fatalf("done notices = %+v", notices)
+	}
+
+	// The same report again changes nothing.
+	st.apply(programReport{id: "job", state: statusDone, msg: "Built"})
+	if len(notices) != 1 {
+		t.Fatalf("a repeated report notified: %+v", notices)
+	}
+
+	// Work starts again, and the next finish is news again.
+	st.apply(programReport{id: "job", state: statusWorking})
+	st.apply(programReport{id: "job", state: statusDone, msg: "Built"})
+	if len(notices) != 2 {
+		t.Fatalf("a second finish did not notify: %+v", notices)
+	}
+
+	// Seeing a finished record lets the next attention through.
+	st.markSeen()
+	st.apply(programReport{id: "job", state: statusBlocked, kind: statusPermission, msg: "Approve?"})
+	if len(notices) != 3 || notices[2].state != statusBlocked {
+		t.Fatalf("blocked notices = %+v", notices)
+	}
+
+	// A new question from the same program is worth another notification.
+	st.apply(programReport{id: "job", state: statusBlocked, kind: statusQuestion, msg: "Which region?"})
+	if len(notices) != 4 || notices[3].msg != "Which region?" {
+		t.Fatalf("a new message did not notify: %+v", notices)
 	}
 }

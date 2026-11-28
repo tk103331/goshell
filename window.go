@@ -93,16 +93,35 @@ type Window struct {
 	findSel       int
 	findSearching bool
 
-	// theme
-	appTheme        string // the appearance: "", "light" or "dark"
-	colorTheme      string // the chrome color theme
-	colorOpen       bool   // the color theme dialog shows
-	themeOpen       bool
-	themeQuery      string
-	themeNames      []string
-	termThemeName   string
-	termTheme       *terminal.Theme
+	// settings: the dialog, its page, and the look of the terminals
+	settingsOpen                          bool
+	settingsPage                          string // "general", "appearance", "terminal", "sidebar" or "notifications"
+	newSessionDir                         string // "" for home, "current" for the selected session's folder
+	linkTarget                            string // "" for the webview tab, "browser" for the system's browser
+	appTheme                              string // the appearance: "", "light" or "dark"
+	colorTheme                            string // the chrome color theme
+	themeOpen                             bool
+	themeTarget                           int // the appearance the theme picker edits: 0 light, 1 dark
+	themeQuery                            string
+	themeNames                            []string
+	termLightThemeName, termDarkThemeName string
+	termLightTheme, termDarkTheme         *terminal.Theme
+	termFontSize                          float64
+	termFontFamily                        string // "System", or a family the machine has
+	termFontWeight                        int
+	termLineHeight                        float64
+	copyOnSelect                          bool
+
+	// what tells the user a session needs them
+	notifyBlocked bool
+	notifyError   bool
+	notifyDone    bool
+	notifySound   bool
+	dockBadge     bool
+	dockBounce    bool
+
 	appearanceItems map[string]*mygo.MenuItem
+	sessionItems    []*mygo.MenuItem // Go to Session 1…9, enabled as sessions open
 
 	toast *ui.Toast
 
@@ -115,6 +134,10 @@ type Window struct {
 	paneShare float32
 	gitShare  float32 // the Git view's share for the changes
 	diffSplit bool    // the diffs show side by side, not one over the other
+
+	// the sessions that need the user: the count last put on the app's
+	// icon, so that it is set only when it changes
+	attentionBadge int
 
 	// the Program Resume Protocol: the records of the programs that can
 	// be brought back, and the dialog that offers them
@@ -133,6 +156,17 @@ func newWindow() *Window {
 		showSidebar:     true,
 		showFiles:       true,
 		colorTheme:      "paper",
+		settingsPage:    "appearance",
+		termFontSize:    13,
+		termFontFamily:  "System",
+		termFontWeight:  400,
+		termLineHeight:  1,
+		notifyBlocked:   true,
+		notifyError:     true,
+		notifyDone:      true,
+		notifySound:     true,
+		dockBadge:       true,
+		dockBounce:      true,
 		filesWidth:      280,
 		followDir:       true,
 		paneShare:       defaultPaneShare,
@@ -196,6 +230,7 @@ func (w *Window) view(c *ui.Context) {
 	}
 	w.applyTheme(c)
 	lk := lookFor(c)
+	w.syncAttentionBadge()
 
 	ui.Column(c).Fill().Background(lk.wash).Children(func() {
 		// a strip of the wash above the cards, as beside and below them
@@ -438,8 +473,11 @@ func (w *Window) sidebarView(c *ui.Context) {
 		card.BorderWidth(1, 0, 1, 1)
 		card.Children(func() {
 			w.sidebarHeader(c, lk)
-			ui.Row(c).FillWidth().Padding(8, 8, 4, 8).Children(func() {
+			ui.Row(c).FillWidth().Padding(8, 8, 4, 8).Gap(6).AlignItems(ui.Center).Children(func() {
 				ui.SearchField(c, &w.sideQuery).FillWidth().Placeholder(locales.SidebarSearch())
+				if n := w.attentionCount(); n > 0 {
+					w.attentionButton(c, lk, n)
+				}
 			})
 			ui.Scroll(c).Fill().Grow(1).Children(func() {
 				ui.Column(c).FillWidth().Padding(2, 8, 12, 8).Gap(1).Children(func() {
@@ -564,7 +602,8 @@ func (w *Window) sidebarFooter(c *ui.Context, lk *look) {
 			}
 		}
 		w.barButton(c, iconInfo, locales.MenuAbout(), func() { w.aboutOpen = true })
-		w.barButton(c, iconPalette, locales.ColorThemeButton(), func() { w.colorOpen = true })
+		w.barButton(c, iconGear, locales.MenuSettings(), func() { w.openSettings("") })
+		w.barButton(c, iconPalette, locales.ColorThemeButton(), func() { w.openSettings("appearance") })
 		if c.Theme().Dark {
 			w.barButton(c, iconSun, locales.SwitchToLight(), w.toggleAppearance)
 		} else {
@@ -697,14 +736,22 @@ func (w *Window) hostRow(c *ui.Context, lk *look, conf Config, tabs []int) {
 // sessionRow is one open terminal under its host.
 func (w *Window) sessionRow(c *ui.Context, lk *look, index int, tab *Tab) {
 	selected := index == w.selected
-	row := ui.Row(c).FillWidth().Height(30).Padding(0, 8).Gap(8).Radius(6).
-		AlignItems(ui.Center).Cursor(ui.CursorPointer)
-	hovered := row.Hovered()
 	sum, hasStatus := programRecord{}, false
 	if tab.status != nil {
 		sum, hasStatus = tab.status.summary()
 		hasStatus = hasStatus && sum.state != statusIdle
 	}
+	agent := tab.Agent()
+	attention := hasStatus && statusNeedsAttention(sum.state)
+	height := float32(30)
+	if attention {
+		// what the program says stays under its session's name, as Kero
+		// shows it
+		height = 42
+	}
+	row := ui.Row(c).FillWidth().Height(height).Padding(0, 8).Gap(8).Radius(6).
+		AlignItems(ui.Center).Cursor(ui.CursorPointer)
+	hovered := row.Hovered()
 	switch {
 	case selected:
 		row.Background(lk.accentSoft)
@@ -714,6 +761,9 @@ func (w *Window) sessionRow(c *ui.Context, lk *look, index int, tab *Tab) {
 	tip := tab.Name()
 	if tab.cfg != nil {
 		tip = tab.cfg.Name() + " · " + tip
+	}
+	if agent != nil {
+		tip = agentTitle(tab, tip)
 	}
 	if hasStatus {
 		tip += " · " + statusText(sum)
@@ -725,9 +775,17 @@ func (w *Window) sessionRow(c *ui.Context, lk *look, index int, tab *Tab) {
 		}
 	}).Children(func() {
 		ui.Box(c).Size(24, 24).Center().Children(func() {
-			if hasStatus {
+			switch {
+			case agent != nil:
+				w.agentMark(c, lk, agent, 18)
+				if hasStatus {
+					fg, _ := statusTint(lk, sum.state)
+					ui.Box(c).Size(7, 7).Radius(3.5).Background(fg).
+						Border(1, lk.card).Absolute().Right(1).Bottom(1)
+				}
+			case hasStatus:
 				w.statusMark(c, lk, sum, 13)
-			} else {
+			default:
 				ui.Icon(c, iconTerminal).Size(13, 13).TextColor(lk.textFaint)
 			}
 		})
@@ -735,7 +793,14 @@ func (w *Window) sessionRow(c *ui.Context, lk *look, index int, tab *Tab) {
 		if selected {
 			fg = lk.text
 		}
-		ui.Text(c, tab.Name()).FontSize(12.2).TextColor(fg).Grow(1).SingleLine().Ellipsis("…")
+		ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(1).Children(func() {
+			ui.Text(c, tab.Name()).FontSize(12.2).TextColor(fg).SingleLine().Ellipsis("…")
+			if attention {
+				mark, _ := statusTint(lk, sum.state)
+				ui.Text(c, statusText(sum)).FontSize(10.4).TextColor(mark).
+					SingleLine().Ellipsis("…")
+			}
+		})
 		if hovered || selected {
 			w.rowButton(c, lk, iconClose, locales.TooltipCloseTab(), func() { w.closeTab(tab) })
 		}
@@ -1027,8 +1092,17 @@ func (w *Window) terminalHeader(c *ui.Context, lk *look, tab *Tab) {
 				ui.Text(c, tab.cfg.Name()).FontSize(12).TextColor(lk.textFaint).SingleLine()
 				ui.Text(c, "·").FontSize(12).TextColor(lk.textFaint)
 			}
+			if agent := tab.Agent(); agent != nil {
+				w.agentChip(c, lk, agent)
+			}
 			ui.Text(c, tab.Name()).FontSize(12.5).FontWeight(500).TextColor(lk.textMuted).
 				Grow(1).SingleLine().Ellipsis("…").DragWindow()
+			if tab.status != nil {
+				if sum, ok := tab.status.summary(); ok && sum.state != statusIdle {
+					mark := w.statusMark(c, lk, sum, 12)
+					mark.Tooltip(statusText(sum))
+				}
+			}
 			w.rowButton(c, lk, iconSearch, locales.MenuFind(), w.toggleFind)
 			if len(w.paneTabs) == 0 {
 				w.rowButton(c, lk, iconPanelRight, locales.TooltipToggleFiles(), w.toggleFiles)
@@ -2121,56 +2195,6 @@ func colorThemeLabel(id string) string {
 	return locales.ColorThemePaper()
 }
 
-// colorThemeDialog lists the app's color themes with a small preview of each.
-func (w *Window) colorThemeDialog(c *ui.Context) {
-	lk := lookFor(c)
-	ui.Modal(c, &w.colorOpen, func() {
-		ui.Column(c).Width(500).Padding(20).Gap(12).Children(func() {
-			dialogHeading(c, locales.ColorThemeTitle())
-			ui.Text(c, locales.ColorThemeHint()).FontSize(12).TextColor(lk.textMuted)
-			ui.Scroll(c).MaxHeight(410).Children(func() {
-				ui.Column(c).FillWidth().Gap(2).Children(func() {
-					dark := c.Theme().Dark
-					for _, th := range colorThemes {
-						th := th
-						selected := w.colorTheme == th.id
-						row := ui.Row(c).FillWidth().Height(58).Padding(0, 8).Gap(10).Radius(8).
-							AlignItems(ui.Center).Cursor(ui.CursorPointer)
-						switch {
-						case selected:
-							row.Background(lk.accentSoft)
-						case row.Hovered():
-							row.Background(lk.rowHover)
-						}
-						row.Children(func() {
-							preview := th.light
-							if dark {
-								preview = th.dark
-							}
-							w.colorThemePreview(c, preview)
-							ui.Text(c, colorThemeLabel(th.id)).FontSize(13).FontWeight(550).
-								TextColor(lk.text).Grow(1).SingleLine()
-							if selected {
-								ui.Icon(c, iconCheck).Size(14, 14).TextColor(lk.accent)
-							}
-						})
-						if row.Clicked() {
-							w.colorTheme = applyColorTheme(th.id)
-							w.save()
-						}
-					}
-				})
-			})
-			ui.Row(c).Gap(8).Children(func() {
-				ui.Spacer(c)
-				if ui.Button(c, locales.BtnOK()).Clicked() {
-					w.colorOpen = false
-				}
-			})
-		})
-	})
-}
-
 // colorThemePreview is a small window in a theme's colors: its wash, two
 // cards, an accent, and a chosen row.
 func (w *Window) colorThemePreview(c *ui.Context, th *look) {
@@ -2241,7 +2265,7 @@ func (w *Window) dialogs(c *ui.Context) {
 	w.filePromptDialog(c)
 	w.confirmDialog(c)
 	w.resumeDialog(c)
-	w.colorThemeDialog(c)
+	w.settingsDialog(c)
 	w.themeDialog(c)
 	w.configDialog(c)
 	w.cmdDialog(c)

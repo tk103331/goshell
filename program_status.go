@@ -50,13 +50,19 @@ type programStatus struct {
 	seq     uint64
 	term    *terminal.Terminal
 	changed func()
+	// notice hears of a change of the record that most needs the user,
+	// when that record starts to need them or says something new. It is
+	// quiet while the change keeps the same record and message.
+	notice    func(programRecord)
+	noticeKey string
 }
 
-func newProgramStatus(term *terminal.Terminal, changed func()) *programStatus {
+func newProgramStatus(term *terminal.Terminal, changed func(), notice func(programRecord)) *programStatus {
 	return &programStatus{
 		records: map[string]*programRecord{},
 		term:    term,
 		changed: changed,
+		notice:  notice,
 	}
 }
 
@@ -285,9 +291,13 @@ func (s *programStatus) apply(rep programReport) {
 		}
 		changed = true
 	}
+	notice, hasNotice := s.publishLocked()
 	s.mu.Unlock()
 	if changed && s.changed != nil {
 		s.changed()
+	}
+	if hasNotice && s.notice != nil {
+		s.notice(notice)
 	}
 }
 
@@ -343,9 +353,13 @@ func (s *programStatus) clearStates(states ...string) {
 			changed = true
 		}
 	}
+	notice, hasNotice := s.publishLocked()
 	s.mu.Unlock()
 	if changed && s.changed != nil {
 		s.changed()
+	}
+	if hasNotice && s.notice != nil {
+		s.notice(notice)
 	}
 }
 
@@ -354,9 +368,13 @@ func (s *programStatus) reset() {
 	s.mu.Lock()
 	changed := len(s.records) > 0
 	s.records = map[string]*programRecord{}
+	notice, hasNotice := s.publishLocked()
 	s.mu.Unlock()
 	if changed && s.changed != nil {
 		s.changed()
+	}
+	if hasNotice && s.notice != nil {
+		s.notice(notice)
 	}
 }
 
@@ -365,6 +383,11 @@ func (s *programStatus) reset() {
 func (s *programStatus) summary() (programRecord, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	return s.summaryLocked()
+}
+
+// summaryLocked is summary with s.mu held.
+func (s *programStatus) summaryLocked() (programRecord, bool) {
 	var best programRecord
 	bestRank := -1
 	for _, rec := range s.records {
@@ -382,6 +405,32 @@ func (s *programStatus) summary() (programRecord, bool) {
 	}
 	best.app = s.appOfLocked(best)
 	return best, true
+}
+
+// publishLocked reports the record that most needs the user, when the
+// change at hand gave it a new state or message; s.mu is held. A record
+// that stops needing the user publishes nothing, but makes the next one
+// that does publish again.
+func (s *programStatus) publishLocked() (programRecord, bool) {
+	rec, ok := s.summaryLocked()
+	key := ""
+	if ok && statusNeedsAttention(rec.state) {
+		key = rec.state + "\x00" + rec.id + "\x00" + rec.msg
+	}
+	if key == s.noticeKey {
+		return programRecord{}, false
+	}
+	s.noticeKey = key
+	if key == "" {
+		return programRecord{}, false
+	}
+	return rec, true
+}
+
+// statusNeedsAttention says whether a state asks the user to come back:
+// blocked, error or done.
+func statusNeedsAttention(state string) bool {
+	return statusRank(state) >= 2
 }
 
 // statusRank is how much attention a record asks for, -1 for a state the

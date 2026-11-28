@@ -134,6 +134,56 @@ func (msgs Messages) MenuFind() string {
 	return Catalog.Format(msgs.locale, "menuFind", nil)
 }
 
+// MenuJumpAttention says "Jump to Session Needing Attention"
+// in the language the app shows.
+func MenuJumpAttention() string { return In(i18n.Locale()).MenuJumpAttention() }
+
+// MenuJumpAttention says "Jump to Session Needing Attention"
+// in the language of msgs.
+func (msgs Messages) MenuJumpAttention() string {
+	return Catalog.Format(msgs.locale, "menuJumpAttention", nil)
+}
+
+// MenuNextSession says "Next Session"
+// in the language the app shows.
+func MenuNextSession() string { return In(i18n.Locale()).MenuNextSession() }
+
+// MenuNextSession says "Next Session"
+// in the language of msgs.
+func (msgs Messages) MenuNextSession() string {
+	return Catalog.Format(msgs.locale, "menuNextSession", nil)
+}
+
+// MenuPreviousSession says "Previous Session"
+// in the language the app shows.
+func MenuPreviousSession() string { return In(i18n.Locale()).MenuPreviousSession() }
+
+// MenuPreviousSession says "Previous Session"
+// in the language of msgs.
+func (msgs Messages) MenuPreviousSession() string {
+	return Catalog.Format(msgs.locale, "menuPreviousSession", nil)
+}
+
+// MenuGoToSession says "Go to Session"
+// in the language the app shows.
+func MenuGoToSession() string { return In(i18n.Locale()).MenuGoToSession() }
+
+// MenuGoToSession says "Go to Session"
+// in the language of msgs.
+func (msgs Messages) MenuGoToSession() string {
+	return Catalog.Format(msgs.locale, "menuGoToSession", nil)
+}
+
+// MenuSettings says "Settings…"
+// in the language the app shows.
+func MenuSettings() string { return In(i18n.Locale()).MenuSettings() }
+
+// MenuSettings says "Settings…"
+// in the language of msgs.
+func (msgs Messages) MenuSettings() string {
+	return Catalog.Format(msgs.locale, "menuSettings", nil)
+}
+
 // MenuAppearance says "Appearance"
 // in the language the app shows.
 func MenuAppearance() string { return In(i18n.Locale()).MenuAppearance() }
@@ -142,6 +192,196 @@ func MenuAppearance() string { return In(i18n.Locale()).MenuAppearance() }
 // in the language of msgs.
 func (msgs Messages) MenuAppearance() string {
 	return Catalog.Format(msgs.locale, "menuAppearance", nil)
+}
+
+// SettingsTitle says "Settings"
+// in the language the app shows.
+func SettingsTitle() string { return In(i18n.Locale()).SettingsTitle() }
+
+// SettingsTitle says "Settings"
+// in the language of msgs.
+func (msgs Messages) SettingsTitle() string {
+	return Catalog.Format(msgs.locale, "settingsTitle", nil)
+}
+
+// SettingsGeneral says "General"
+// in the language the app shows.
+func SettingsGeneral() string { return In(i18n.Locale()).SettingsGeneral() }
+
+// SettingsGeneral says "General"
+// in the language of msgs.
+func (msgs Messages) SettingsGeneral() string {
+	return Catalog.Format(msgs.locale, "settingsGeneral", nil)
+}
+
+// SettingsGeneralHint says "Where new sessions start."
+// in the language the app shows.
+func SettingsGeneralHint() string { return In(i18n.Locale()).SettingsGeneralHint() }
+
+// SettingsGeneralHint says "Where new sessions start."
+// in the language of msgs.
+func (msgs Messages) SettingsGeneralHint() string {
+	return Catalog.Format(msgs.locale, "settingsGeneralHint", nil)
+}
+
+// SettingsNewSessionDir says "New session folder"
+// in the language the app shows.
+func SettingsNewSessionDir() string { return In(i18n.Locale()).SettingsNewSessionDir() }
+
+// SettingsNewSessionDir says "New session folder"
+// in the language of msgs.
+func (msgs Messages) SettingsNewSessionDir() string {
+	return Catalog.Format(msgs.locale, "settingsNewSessionDir", nil)
+}
+
+// SettingsNewSessionDirHint says "A local shell starts in the folder of the session shown, or in your home."
+// in the language the app shows.
+func SettingsNewSessionDirHint() string { return In(i18n.Locale()).SettingsNewSessionDirHint() }
+
+// SettingsNewSessionDirHint says "A local shell starts in the folder of the session shown, or in your home."
+// in the language of msgs.
+func (msgs Messages) SettingsNewSessionDirHint() string {
+	return Catalog.Format(msgs.locale, "settingsNewSessionDirHint", nil)
+}
+
+// SettingsNewSessionHome says "Home"
+// in the language the app shows.
+func SettingsNewSessionHome() string { return In(i18n.Locale()).SettingsNewSessionHome() }
+
+// SettingsNewSessionHome says "Home"
+// in the language of msgs.
+func (msgs Messages) SettingsNewSessionHome() string {
+	return Catalog.Format(msgs.locale, "settingsNewSessionHome", nil)
+}
+
+// SettingsNewSessionCurrent says "Current session"
+// in the language the app shows.
+func SettingsNewSessionCurrent() string { return In(i18n.Locale()).SettingsNewSessionCurrent() }
+
+// SettingsNewSessionCurrent says "Current session"
+// in the language of msgs.
+func (msgs Messages) SettingsNewSessionCurrent() string {
+	return Catalog.Format(msgs.locale, "settingsNewSessionCurrent", nil)
+}
+
+// SettingsLinks says "Links"
+// in the language the app shows.
+func SettingsLinks() string { return In(i18n.Locale()).SettingsLinks() }
+
+// SettingsLinks says "Links"
+// in the language of msgs.
+func (msgs Messages) SettingsLinks() string {
+	return Catalog.Format(msgs.locale, "settingsLinks", nil)
+}
+
+// SettingsLinkTarget says "Terminal links"
+// in the language the app shows.
+func SettingsLinkTarget() string { return In(i18n.Locale()).SettingsLinkTarget() }
+
+// SettingsLinkTarget says "Terminal links"
+// in the language of msgs.
+func (msgs Messages) SettingsLinkTarget() string {
+	return Catalog.Format(msgs.locale, "settingsLinkTarget", nil)
+}
+
+// SettingsLinkTargetHint says "Where a URL Command+clicked in a terminal opens."
+// in the language the app shows.
+func SettingsLinkTargetHint() string { return In(i18n.Locale()).SettingsLinkTargetHint() }
+
+// SettingsLinkTargetHint says "Where a URL Command+clicked in a terminal opens."
+// in the language of msgs.
+func (msgs Messages) SettingsLinkTargetHint() string {
+	return Catalog.Format(msgs.locale, "settingsLinkTargetHint", nil)
+}
+
+// SettingsLinkWebview says "Built-in web tab"
+// in the language the app shows.
+func SettingsLinkWebview() string { return In(i18n.Locale()).SettingsLinkWebview() }
+
+// SettingsLinkWebview says "Built-in web tab"
+// in the language of msgs.
+func (msgs Messages) SettingsLinkWebview() string {
+	return Catalog.Format(msgs.locale, "settingsLinkWebview", nil)
+}
+
+// SettingsLinkBrowser says "System browser"
+// in the language the app shows.
+func SettingsLinkBrowser() string { return In(i18n.Locale()).SettingsLinkBrowser() }
+
+// SettingsLinkBrowser says "System browser"
+// in the language of msgs.
+func (msgs Messages) SettingsLinkBrowser() string {
+	return Catalog.Format(msgs.locale, "settingsLinkBrowser", nil)
+}
+
+// SettingsTerminal says "Terminal"
+// in the language the app shows.
+func SettingsTerminal() string { return In(i18n.Locale()).SettingsTerminal() }
+
+// SettingsTerminal says "Terminal"
+// in the language of msgs.
+func (msgs Messages) SettingsTerminal() string {
+	return Catalog.Format(msgs.locale, "settingsTerminal", nil)
+}
+
+// SettingsSidebar says "Sidebar"
+// in the language the app shows.
+func SettingsSidebar() string { return In(i18n.Locale()).SettingsSidebar() }
+
+// SettingsSidebar says "Sidebar"
+// in the language of msgs.
+func (msgs Messages) SettingsSidebar() string {
+	return Catalog.Format(msgs.locale, "settingsSidebar", nil)
+}
+
+// SettingsNotifications says "Notifications"
+// in the language the app shows.
+func SettingsNotifications() string { return In(i18n.Locale()).SettingsNotifications() }
+
+// SettingsNotifications says "Notifications"
+// in the language of msgs.
+func (msgs Messages) SettingsNotifications() string {
+	return Catalog.Format(msgs.locale, "settingsNotifications", nil)
+}
+
+// SettingsAppearanceHint says "The window's appearance, its language and its colors."
+// in the language the app shows.
+func SettingsAppearanceHint() string { return In(i18n.Locale()).SettingsAppearanceHint() }
+
+// SettingsAppearanceHint says "The window's appearance, its language and its colors."
+// in the language of msgs.
+func (msgs Messages) SettingsAppearanceHint() string {
+	return Catalog.Format(msgs.locale, "settingsAppearanceHint", nil)
+}
+
+// SettingsTerminalHint says "The font and colors of the terminals, for each appearance."
+// in the language the app shows.
+func SettingsTerminalHint() string { return In(i18n.Locale()).SettingsTerminalHint() }
+
+// SettingsTerminalHint says "The font and colors of the terminals, for each appearance."
+// in the language of msgs.
+func (msgs Messages) SettingsTerminalHint() string {
+	return Catalog.Format(msgs.locale, "settingsTerminalHint", nil)
+}
+
+// SettingsSidebarHint says "Which sidebars show, and what the file sidebar follows."
+// in the language the app shows.
+func SettingsSidebarHint() string { return In(i18n.Locale()).SettingsSidebarHint() }
+
+// SettingsSidebarHint says "Which sidebars show, and what the file sidebar follows."
+// in the language of msgs.
+func (msgs Messages) SettingsSidebarHint() string {
+	return Catalog.Format(msgs.locale, "settingsSidebarHint", nil)
+}
+
+// SettingsNotificationsHint says "What tells you a session needs you."
+// in the language the app shows.
+func SettingsNotificationsHint() string { return In(i18n.Locale()).SettingsNotificationsHint() }
+
+// SettingsNotificationsHint says "What tells you a session needs you."
+// in the language of msgs.
+func (msgs Messages) SettingsNotificationsHint() string {
+	return Catalog.Format(msgs.locale, "settingsNotificationsHint", nil)
 }
 
 // ColorThemeButton says "Color theme"
@@ -452,6 +692,16 @@ func HostOpenSessions(count int) string { return In(i18n.Locale()).HostOpenSessi
 // in the language of msgs.
 func (msgs Messages) HostOpenSessions(count int) string {
 	return Catalog.Format(msgs.locale, "hostOpenSessions", map[string]any{"count": count})
+}
+
+// AttentionCount says "{count, plural, one {# session needs you} other {# sessions need you}}"
+// in the language the app shows.
+func AttentionCount(count int) string { return In(i18n.Locale()).AttentionCount(count) }
+
+// AttentionCount says "{count, plural, one {# session needs you} other {# sessions need you}}"
+// in the language of msgs.
+func (msgs Messages) AttentionCount(count int) string {
+	return Catalog.Format(msgs.locale, "attentionCount", map[string]any{"count": count})
 }
 
 // EmptyTerminals says "No open sessions."
@@ -2174,6 +2424,26 @@ func (msgs Messages) ThemeTitle() string {
 	return Catalog.Format(msgs.locale, "themeTitle", nil)
 }
 
+// ThemeLightTitle says "Light Terminal Theme"
+// in the language the app shows.
+func ThemeLightTitle() string { return In(i18n.Locale()).ThemeLightTitle() }
+
+// ThemeLightTitle says "Light Terminal Theme"
+// in the language of msgs.
+func (msgs Messages) ThemeLightTitle() string {
+	return Catalog.Format(msgs.locale, "themeLightTitle", nil)
+}
+
+// ThemeDarkTitle says "Dark Terminal Theme"
+// in the language the app shows.
+func ThemeDarkTitle() string { return In(i18n.Locale()).ThemeDarkTitle() }
+
+// ThemeDarkTitle says "Dark Terminal Theme"
+// in the language of msgs.
+func (msgs Messages) ThemeDarkTitle() string {
+	return Catalog.Format(msgs.locale, "themeDarkTitle", nil)
+}
+
 // ThemeSearch says "Search themes"
 // in the language the app shows.
 func ThemeSearch() string { return In(i18n.Locale()).ThemeSearch() }
@@ -2204,6 +2474,286 @@ func (msgs Messages) ThemeDefault() string {
 	return Catalog.Format(msgs.locale, "themeDefault", nil)
 }
 
+// SettingsFont says "Font"
+// in the language the app shows.
+func SettingsFont() string { return In(i18n.Locale()).SettingsFont() }
+
+// SettingsFont says "Font"
+// in the language of msgs.
+func (msgs Messages) SettingsFont() string {
+	return Catalog.Format(msgs.locale, "settingsFont", nil)
+}
+
+// SettingsFontFamily says "Family"
+// in the language the app shows.
+func SettingsFontFamily() string { return In(i18n.Locale()).SettingsFontFamily() }
+
+// SettingsFontFamily says "Family"
+// in the language of msgs.
+func (msgs Messages) SettingsFontFamily() string {
+	return Catalog.Format(msgs.locale, "settingsFontFamily", nil)
+}
+
+// SettingsFontFamilyHint says "A monospaced font the machine has."
+// in the language the app shows.
+func SettingsFontFamilyHint() string { return In(i18n.Locale()).SettingsFontFamilyHint() }
+
+// SettingsFontFamilyHint says "A monospaced font the machine has."
+// in the language of msgs.
+func (msgs Messages) SettingsFontFamilyHint() string {
+	return Catalog.Format(msgs.locale, "settingsFontFamilyHint", nil)
+}
+
+// SettingsFontSystem says "System"
+// in the language the app shows.
+func SettingsFontSystem() string { return In(i18n.Locale()).SettingsFontSystem() }
+
+// SettingsFontSystem says "System"
+// in the language of msgs.
+func (msgs Messages) SettingsFontSystem() string {
+	return Catalog.Format(msgs.locale, "settingsFontSystem", nil)
+}
+
+// SettingsFontSize says "Size"
+// in the language the app shows.
+func SettingsFontSize() string { return In(i18n.Locale()).SettingsFontSize() }
+
+// SettingsFontSize says "Size"
+// in the language of msgs.
+func (msgs Messages) SettingsFontSize() string {
+	return Catalog.Format(msgs.locale, "settingsFontSize", nil)
+}
+
+// SettingsFontSizeHint says "In points; the zoom shortcuts still change it for a while."
+// in the language the app shows.
+func SettingsFontSizeHint() string { return In(i18n.Locale()).SettingsFontSizeHint() }
+
+// SettingsFontSizeHint says "In points; the zoom shortcuts still change it for a while."
+// in the language of msgs.
+func (msgs Messages) SettingsFontSizeHint() string {
+	return Catalog.Format(msgs.locale, "settingsFontSizeHint", nil)
+}
+
+// SettingsFontWeight says "Weight"
+// in the language the app shows.
+func SettingsFontWeight() string { return In(i18n.Locale()).SettingsFontWeight() }
+
+// SettingsFontWeight says "Weight"
+// in the language of msgs.
+func (msgs Messages) SettingsFontWeight() string {
+	return Catalog.Format(msgs.locale, "settingsFontWeight", nil)
+}
+
+// SettingsLineHeight says "Line height"
+// in the language the app shows.
+func SettingsLineHeight() string { return In(i18n.Locale()).SettingsLineHeight() }
+
+// SettingsLineHeight says "Line height"
+// in the language of msgs.
+func (msgs Messages) SettingsLineHeight() string {
+	return Catalog.Format(msgs.locale, "settingsLineHeight", nil)
+}
+
+// SettingsCopyOnSelect says "Copy on select"
+// in the language the app shows.
+func SettingsCopyOnSelect() string { return In(i18n.Locale()).SettingsCopyOnSelect() }
+
+// SettingsCopyOnSelect says "Copy on select"
+// in the language of msgs.
+func (msgs Messages) SettingsCopyOnSelect() string {
+	return Catalog.Format(msgs.locale, "settingsCopyOnSelect", nil)
+}
+
+// SettingsCopyOnSelectHint says "Copy what you select to the clipboard."
+// in the language the app shows.
+func SettingsCopyOnSelectHint() string { return In(i18n.Locale()).SettingsCopyOnSelectHint() }
+
+// SettingsCopyOnSelectHint says "Copy what you select to the clipboard."
+// in the language of msgs.
+func (msgs Messages) SettingsCopyOnSelectHint() string {
+	return Catalog.Format(msgs.locale, "settingsCopyOnSelectHint", nil)
+}
+
+// SettingsTerminalColors says "Terminal colors"
+// in the language the app shows.
+func SettingsTerminalColors() string { return In(i18n.Locale()).SettingsTerminalColors() }
+
+// SettingsTerminalColors says "Terminal colors"
+// in the language of msgs.
+func (msgs Messages) SettingsTerminalColors() string {
+	return Catalog.Format(msgs.locale, "settingsTerminalColors", nil)
+}
+
+// SettingsLightTheme says "Light appearance"
+// in the language the app shows.
+func SettingsLightTheme() string { return In(i18n.Locale()).SettingsLightTheme() }
+
+// SettingsLightTheme says "Light appearance"
+// in the language of msgs.
+func (msgs Messages) SettingsLightTheme() string {
+	return Catalog.Format(msgs.locale, "settingsLightTheme", nil)
+}
+
+// SettingsDarkTheme says "Dark appearance"
+// in the language the app shows.
+func SettingsDarkTheme() string { return In(i18n.Locale()).SettingsDarkTheme() }
+
+// SettingsDarkTheme says "Dark appearance"
+// in the language of msgs.
+func (msgs Messages) SettingsDarkTheme() string {
+	return Catalog.Format(msgs.locale, "settingsDarkTheme", nil)
+}
+
+// SettingsTerminalThemeHint says "A Ghostty theme, or Default for the window's colors."
+// in the language the app shows.
+func SettingsTerminalThemeHint() string { return In(i18n.Locale()).SettingsTerminalThemeHint() }
+
+// SettingsTerminalThemeHint says "A Ghostty theme, or Default for the window's colors."
+// in the language of msgs.
+func (msgs Messages) SettingsTerminalThemeHint() string {
+	return Catalog.Format(msgs.locale, "settingsTerminalThemeHint", nil)
+}
+
+// SettingsShowSidebar says "Show the host sidebar"
+// in the language the app shows.
+func SettingsShowSidebar() string { return In(i18n.Locale()).SettingsShowSidebar() }
+
+// SettingsShowSidebar says "Show the host sidebar"
+// in the language of msgs.
+func (msgs Messages) SettingsShowSidebar() string {
+	return Catalog.Format(msgs.locale, "settingsShowSidebar", nil)
+}
+
+// SettingsShowSidebarHint says "The list of hosts and sessions on the left."
+// in the language the app shows.
+func SettingsShowSidebarHint() string { return In(i18n.Locale()).SettingsShowSidebarHint() }
+
+// SettingsShowSidebarHint says "The list of hosts and sessions on the left."
+// in the language of msgs.
+func (msgs Messages) SettingsShowSidebarHint() string {
+	return Catalog.Format(msgs.locale, "settingsShowSidebarHint", nil)
+}
+
+// SettingsShowFiles says "Show the file sidebar"
+// in the language the app shows.
+func SettingsShowFiles() string { return In(i18n.Locale()).SettingsShowFiles() }
+
+// SettingsShowFiles says "Show the file sidebar"
+// in the language of msgs.
+func (msgs Messages) SettingsShowFiles() string {
+	return Catalog.Format(msgs.locale, "settingsShowFiles", nil)
+}
+
+// SettingsShowFilesHint says "The files, Git view and previews on the right."
+// in the language the app shows.
+func SettingsShowFilesHint() string { return In(i18n.Locale()).SettingsShowFilesHint() }
+
+// SettingsShowFilesHint says "The files, Git view and previews on the right."
+// in the language of msgs.
+func (msgs Messages) SettingsShowFilesHint() string {
+	return Catalog.Format(msgs.locale, "settingsShowFilesHint", nil)
+}
+
+// SettingsFollowDir says "Follow the shell's folder"
+// in the language the app shows.
+func SettingsFollowDir() string { return In(i18n.Locale()).SettingsFollowDir() }
+
+// SettingsFollowDir says "Follow the shell's folder"
+// in the language of msgs.
+func (msgs Messages) SettingsFollowDir() string {
+	return Catalog.Format(msgs.locale, "settingsFollowDir", nil)
+}
+
+// SettingsFollowDirHint says "Keep the file sidebar on the folder a command is in."
+// in the language the app shows.
+func SettingsFollowDirHint() string { return In(i18n.Locale()).SettingsFollowDirHint() }
+
+// SettingsFollowDirHint says "Keep the file sidebar on the folder a command is in."
+// in the language of msgs.
+func (msgs Messages) SettingsFollowDirHint() string {
+	return Catalog.Format(msgs.locale, "settingsFollowDirHint", nil)
+}
+
+// SettingsNotifyBlocked says "When a program needs you"
+// in the language the app shows.
+func SettingsNotifyBlocked() string { return In(i18n.Locale()).SettingsNotifyBlocked() }
+
+// SettingsNotifyBlocked says "When a program needs you"
+// in the language of msgs.
+func (msgs Messages) SettingsNotifyBlocked() string {
+	return Catalog.Format(msgs.locale, "settingsNotifyBlocked", nil)
+}
+
+// SettingsNotifyBlockedHint says "It is blocked on a permission, a question or a sign-in."
+// in the language the app shows.
+func SettingsNotifyBlockedHint() string { return In(i18n.Locale()).SettingsNotifyBlockedHint() }
+
+// SettingsNotifyBlockedHint says "It is blocked on a permission, a question or a sign-in."
+// in the language of msgs.
+func (msgs Messages) SettingsNotifyBlockedHint() string {
+	return Catalog.Format(msgs.locale, "settingsNotifyBlockedHint", nil)
+}
+
+// SettingsNotifyError says "When a program fails"
+// in the language the app shows.
+func SettingsNotifyError() string { return In(i18n.Locale()).SettingsNotifyError() }
+
+// SettingsNotifyError says "When a program fails"
+// in the language of msgs.
+func (msgs Messages) SettingsNotifyError() string {
+	return Catalog.Format(msgs.locale, "settingsNotifyError", nil)
+}
+
+// SettingsNotifyDone says "When a program finishes"
+// in the language the app shows.
+func SettingsNotifyDone() string { return In(i18n.Locale()).SettingsNotifyDone() }
+
+// SettingsNotifyDone says "When a program finishes"
+// in the language of msgs.
+func (msgs Messages) SettingsNotifyDone() string {
+	return Catalog.Format(msgs.locale, "settingsNotifyDone", nil)
+}
+
+// SettingsNotifySound says "Play a sound"
+// in the language the app shows.
+func SettingsNotifySound() string { return In(i18n.Locale()).SettingsNotifySound() }
+
+// SettingsNotifySound says "Play a sound"
+// in the language of msgs.
+func (msgs Messages) SettingsNotifySound() string {
+	return Catalog.Format(msgs.locale, "settingsNotifySound", nil)
+}
+
+// SettingsDockBadge says "Count sessions on the app icon"
+// in the language the app shows.
+func SettingsDockBadge() string { return In(i18n.Locale()).SettingsDockBadge() }
+
+// SettingsDockBadge says "Count sessions on the app icon"
+// in the language of msgs.
+func (msgs Messages) SettingsDockBadge() string {
+	return Catalog.Format(msgs.locale, "settingsDockBadge", nil)
+}
+
+// SettingsDockBadgeHint says "The number of sessions that need you."
+// in the language the app shows.
+func SettingsDockBadgeHint() string { return In(i18n.Locale()).SettingsDockBadgeHint() }
+
+// SettingsDockBadgeHint says "The number of sessions that need you."
+// in the language of msgs.
+func (msgs Messages) SettingsDockBadgeHint() string {
+	return Catalog.Format(msgs.locale, "settingsDockBadgeHint", nil)
+}
+
+// SettingsDockBounce says "Bounce the app icon"
+// in the language the app shows.
+func SettingsDockBounce() string { return In(i18n.Locale()).SettingsDockBounce() }
+
+// SettingsDockBounce says "Bounce the app icon"
+// in the language of msgs.
+func (msgs Messages) SettingsDockBounce() string {
+	return Catalog.Format(msgs.locale, "settingsDockBounce", nil)
+}
+
 // ToastConnected says "Connected to {target}"
 // in the language the app shows.
 func ToastConnected(target string) string { return In(i18n.Locale()).ToastConnected(target) }
@@ -2222,6 +2772,16 @@ func ToastSessionEnded(name string) string { return In(i18n.Locale()).ToastSessi
 // in the language of msgs.
 func (msgs Messages) ToastSessionEnded(name string) string {
 	return Catalog.Format(msgs.locale, "toastSessionEnded", map[string]any{"name": name})
+}
+
+// ToastNothingNeedsYou says "Nothing needs you."
+// in the language the app shows.
+func ToastNothingNeedsYou() string { return In(i18n.Locale()).ToastNothingNeedsYou() }
+
+// ToastNothingNeedsYou says "Nothing needs you."
+// in the language of msgs.
+func (msgs Messages) ToastNothingNeedsYou() string {
+	return Catalog.Format(msgs.locale, "toastNothingNeedsYou", nil)
 }
 
 // AlertError says "Error"
@@ -2352,4 +2912,94 @@ func ResumeNotFound(name string) string { return In(i18n.Locale()).ResumeNotFoun
 // in the language of msgs.
 func (msgs Messages) ResumeNotFound(name string) string {
 	return Catalog.Format(msgs.locale, "resumeNotFound", map[string]any{"name": name})
+}
+
+// NotifyNeedsYouTitle says "{name} needs you"
+// in the language the app shows.
+func NotifyNeedsYouTitle(name string) string { return In(i18n.Locale()).NotifyNeedsYouTitle(name) }
+
+// NotifyNeedsYouTitle says "{name} needs you"
+// in the language of msgs.
+func (msgs Messages) NotifyNeedsYouTitle(name string) string {
+	return Catalog.Format(msgs.locale, "notifyNeedsYouTitle", map[string]any{"name": name})
+}
+
+// NotifyNeedsYouBody says "It is waiting for your answer."
+// in the language the app shows.
+func NotifyNeedsYouBody() string { return In(i18n.Locale()).NotifyNeedsYouBody() }
+
+// NotifyNeedsYouBody says "It is waiting for your answer."
+// in the language of msgs.
+func (msgs Messages) NotifyNeedsYouBody() string {
+	return Catalog.Format(msgs.locale, "notifyNeedsYouBody", nil)
+}
+
+// NotifyPermissionBody says "It is waiting for permission."
+// in the language the app shows.
+func NotifyPermissionBody() string { return In(i18n.Locale()).NotifyPermissionBody() }
+
+// NotifyPermissionBody says "It is waiting for permission."
+// in the language of msgs.
+func (msgs Messages) NotifyPermissionBody() string {
+	return Catalog.Format(msgs.locale, "notifyPermissionBody", nil)
+}
+
+// NotifyQuestionBody says "It is waiting for an answer."
+// in the language the app shows.
+func NotifyQuestionBody() string { return In(i18n.Locale()).NotifyQuestionBody() }
+
+// NotifyQuestionBody says "It is waiting for an answer."
+// in the language of msgs.
+func (msgs Messages) NotifyQuestionBody() string {
+	return Catalog.Format(msgs.locale, "notifyQuestionBody", nil)
+}
+
+// NotifyAuthBody says "It is waiting for you to sign in."
+// in the language the app shows.
+func NotifyAuthBody() string { return In(i18n.Locale()).NotifyAuthBody() }
+
+// NotifyAuthBody says "It is waiting for you to sign in."
+// in the language of msgs.
+func (msgs Messages) NotifyAuthBody() string {
+	return Catalog.Format(msgs.locale, "notifyAuthBody", nil)
+}
+
+// NotifyFailedTitle says "{name} failed"
+// in the language the app shows.
+func NotifyFailedTitle(name string) string { return In(i18n.Locale()).NotifyFailedTitle(name) }
+
+// NotifyFailedTitle says "{name} failed"
+// in the language of msgs.
+func (msgs Messages) NotifyFailedTitle(name string) string {
+	return Catalog.Format(msgs.locale, "notifyFailedTitle", map[string]any{"name": name})
+}
+
+// NotifyFailedBody says "A program reported an error."
+// in the language the app shows.
+func NotifyFailedBody() string { return In(i18n.Locale()).NotifyFailedBody() }
+
+// NotifyFailedBody says "A program reported an error."
+// in the language of msgs.
+func (msgs Messages) NotifyFailedBody() string {
+	return Catalog.Format(msgs.locale, "notifyFailedBody", nil)
+}
+
+// NotifyDoneTitle says "{name} is done"
+// in the language the app shows.
+func NotifyDoneTitle(name string) string { return In(i18n.Locale()).NotifyDoneTitle(name) }
+
+// NotifyDoneTitle says "{name} is done"
+// in the language of msgs.
+func (msgs Messages) NotifyDoneTitle(name string) string {
+	return Catalog.Format(msgs.locale, "notifyDoneTitle", map[string]any{"name": name})
+}
+
+// NotifyDoneBody says "A program finished."
+// in the language the app shows.
+func NotifyDoneBody() string { return In(i18n.Locale()).NotifyDoneBody() }
+
+// NotifyDoneBody says "A program finished."
+// in the language of msgs.
+func (msgs Messages) NotifyDoneBody() string {
+	return Catalog.Format(msgs.locale, "notifyDoneBody", nil)
 }

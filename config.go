@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/plugins/terminal"
 	"github.com/egoist/mygo/ui"
 	"goshell/locales"
 )
@@ -209,19 +208,53 @@ func (w *Window) confOk() {
 
 // appFile is what load and save keep in the app's JSON file.
 type appFile struct {
-	Sessions      []json.RawMessage `json:"sessions"`
-	Commands      []*Cmd            `json:"commands"`
-	Appearance    string            `json:"appearance,omitempty"`
-	ColorTheme    string            `json:"colorTheme,omitempty"`
-	TerminalTheme string            `json:"terminalTheme,omitempty"`
-	SidebarHidden bool              `json:"sidebarHidden,omitempty"`
-	SidebarWidth  float32           `json:"sidebarWidth,omitempty"`
-	FilesHidden   bool              `json:"filesHidden,omitempty"`
-	FilesWidth    float32           `json:"filesWidth,omitempty"`
-	RightView     int               `json:"rightView,omitempty"`
-	FollowDir     *bool             `json:"followDir,omitempty"`
-	DockerDefault bool              `json:"dockerDefault,omitempty"`
+	Sessions []json.RawMessage `json:"sessions"`
+	Commands []*Cmd            `json:"commands"`
+
+	Appearance string `json:"appearance,omitempty"`
+	ColorTheme string `json:"colorTheme,omitempty"`
+
+	// TerminalTheme is the theme one version kept for both appearances;
+	// it is read, and written while the two match, so that an older app
+	// still finds it.
+	TerminalTheme      string  `json:"terminalTheme,omitempty"`
+	TerminalLightTheme string  `json:"terminalLightTheme,omitempty"`
+	TerminalDarkTheme  string  `json:"terminalDarkTheme,omitempty"`
+	TerminalFontSize   float64 `json:"terminalFontSize,omitempty"`
+	TerminalFontFamily string  `json:"terminalFontFamily,omitempty"`
+	TerminalFontWeight int     `json:"terminalFontWeight,omitempty"`
+	TerminalLineHeight float64 `json:"terminalLineHeight,omitempty"`
+	CopyOnSelect       *bool   `json:"copyOnSelect,omitempty"`
+	NewSessionDir      string  `json:"newSessionDir,omitempty"`
+	LinkTarget         string  `json:"linkTarget,omitempty"`
+
+	SidebarHidden bool    `json:"sidebarHidden,omitempty"`
+	SidebarWidth  float32 `json:"sidebarWidth,omitempty"`
+	FilesHidden   bool    `json:"filesHidden,omitempty"`
+	FilesWidth    float32 `json:"filesWidth,omitempty"`
+	RightView     int     `json:"rightView,omitempty"`
+	FollowDir     *bool   `json:"followDir,omitempty"`
+
+	NotifyBlocked *bool `json:"notifyBlocked,omitempty"`
+	NotifyError   *bool `json:"notifyError,omitempty"`
+	NotifyDone    *bool `json:"notifyDone,omitempty"`
+	NotifySound   *bool `json:"notifySound,omitempty"`
+	DockBadge     *bool `json:"dockBadge,omitempty"`
+	DockBounce    *bool `json:"dockBounce,omitempty"`
+
+	DockerDefault bool `json:"dockerDefault,omitempty"`
 }
+
+// boolValue reads a setting that is on unless the file says otherwise.
+func boolValue(v *bool, def bool) bool {
+	if v == nil {
+		return def
+	}
+	return *v
+}
+
+// boolPtr writes a setting, including one that is off.
+func boolPtr(v bool) *bool { return &v }
 
 func (w *Window) load() error {
 	dir, err := mygo.App.Path(mygo.PathUserData)
@@ -278,7 +311,38 @@ func (w *Window) load() error {
 		w.colorTheme = "paper"
 	}
 	w.colorTheme = applyColorTheme(w.colorTheme)
-	w.termThemeName = f.TerminalTheme
+	w.termLightThemeName = f.TerminalLightTheme
+	w.termDarkThemeName = f.TerminalDarkTheme
+	if w.termLightThemeName == "" && w.termDarkThemeName == "" && f.TerminalTheme != "" {
+		// one theme, from a version that knew one for both appearances
+		w.termLightThemeName, w.termDarkThemeName = f.TerminalTheme, f.TerminalTheme
+	}
+	w.loadTerminalThemes()
+	w.termFontSize = f.TerminalFontSize
+	if w.termFontSize <= 0 {
+		w.termFontSize = 13
+	}
+	w.termFontFamily = f.TerminalFontFamily
+	if w.termFontFamily == "" {
+		w.termFontFamily = "System"
+	}
+	w.termFontWeight = f.TerminalFontWeight
+	if w.termFontWeight <= 0 {
+		w.termFontWeight = 400
+	}
+	w.termLineHeight = f.TerminalLineHeight
+	if w.termLineHeight <= 0 {
+		w.termLineHeight = 1
+	}
+	w.copyOnSelect = boolValue(f.CopyOnSelect, false)
+	w.newSessionDir = f.NewSessionDir
+	w.linkTarget = f.LinkTarget
+	w.notifyBlocked = boolValue(f.NotifyBlocked, true)
+	w.notifyError = boolValue(f.NotifyError, true)
+	w.notifyDone = boolValue(f.NotifyDone, true)
+	w.notifySound = boolValue(f.NotifySound, true)
+	w.dockBadge = boolValue(f.DockBadge, true)
+	w.dockBounce = boolValue(f.DockBounce, true)
 	w.showSidebar = !f.SidebarHidden
 	if f.SidebarWidth > 0 {
 		w.sidebar = min(max(f.SidebarWidth, 200), 520)
@@ -295,13 +359,6 @@ func (w *Window) load() error {
 		w.followDir = *f.FollowDir
 	}
 	w.dockerDefaultAdded = f.DockerDefault
-	if name := f.TerminalTheme; name != "" {
-		if t, err := terminal.GhosttyTheme(name); err == nil {
-			w.termTheme = t
-		} else {
-			log.Println("terminal theme:", err)
-		}
-	}
 	return nil
 }
 
@@ -311,17 +368,35 @@ func (w *Window) save() {
 	}
 	followDir := w.followDir
 	f := appFile{
-		Commands:      w.cmds,
-		Appearance:    w.appTheme,
-		ColorTheme:    w.colorTheme,
-		TerminalTheme: w.termThemeName,
-		SidebarHidden: !w.showSidebar,
-		SidebarWidth:  w.sidebar,
-		FilesHidden:   !w.showFiles,
-		FilesWidth:    w.filesWidth,
-		RightView:     w.rightView,
-		FollowDir:     &followDir,
-		DockerDefault: w.dockerDefaultAdded,
+		Commands:           w.cmds,
+		Appearance:         w.appTheme,
+		ColorTheme:         w.colorTheme,
+		TerminalLightTheme: w.termLightThemeName,
+		TerminalDarkTheme:  w.termDarkThemeName,
+		TerminalFontSize:   w.termFontSize,
+		TerminalFontFamily: w.termFontFamily,
+		TerminalFontWeight: w.termFontWeight,
+		TerminalLineHeight: w.termLineHeight,
+		CopyOnSelect:       boolPtr(w.copyOnSelect),
+		NewSessionDir:      w.newSessionDir,
+		LinkTarget:         w.linkTarget,
+		SidebarHidden:      !w.showSidebar,
+		SidebarWidth:       w.sidebar,
+		FilesHidden:        !w.showFiles,
+		FilesWidth:         w.filesWidth,
+		RightView:          w.rightView,
+		FollowDir:          &followDir,
+		NotifyBlocked:      boolPtr(w.notifyBlocked),
+		NotifyError:        boolPtr(w.notifyError),
+		NotifyDone:         boolPtr(w.notifyDone),
+		NotifySound:        boolPtr(w.notifySound),
+		DockBadge:          boolPtr(w.dockBadge),
+		DockBounce:         boolPtr(w.dockBounce),
+		DockerDefault:      w.dockerDefaultAdded,
+	}
+	if w.termLightThemeName != "" && w.termLightThemeName == w.termDarkThemeName {
+		// an older app knows one theme for both appearances
+		f.TerminalTheme = w.termLightThemeName
 	}
 	for _, conf := range w.confs {
 		data, err := json.Marshal(conf.Data())

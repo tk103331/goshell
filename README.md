@@ -24,8 +24,11 @@ remembers the hosts in a sidebar.
   local disk, the SSH server, the container or the pod. The row's menu opens
   a file with the system's app instead.
 - Command+click (Control+click elsewhere) a URL the terminal shows to open
-  it in a web view in that pane, with back, forward, reload and open in the
-  system's browser; a file path a command printed opens in the editor.
+  it in a web tab in that pane, with back, forward, reload and open in the
+  system's browser; a link inside the page that asks for a window of its
+  own, as `target="_blank"` does, stays in the same web tab. Settings >
+  General chooses whether terminal URLs use that web tab or the system's
+  browser. A file path a command printed opens in the editor.
 - A right sidebar of files for local, SSH, Docker and Kubernetes sessions,
   with a Follow toggle for the shell's current directory and actions to
   make files and folders, rename them, delete them and copy their paths.
@@ -48,13 +51,28 @@ remembers the hosts in a sidebar.
   icon picker and a delete badge on hover.
 - Six color themes with previews, beside the light and dark appearance that
   follows the system by default.
+- A Settings dialog (Command+,) for where new sessions start, the
+  appearance, the language, the color theme, the terminal's font family,
+  size, weight and line height, copy on select, a Ghostty theme for each
+  light and dark appearance, the sidebars, and notifications. Every change
+  applies at once.
 - Ghostty terminal themes.
+- Next and previous session (Command+Shift+] and [, or Control+PageDown
+  and PageUp), and Command+1 to 9 for the session of that place.
 - English and Simplified Chinese.
 - Windows, Linux and macOS, thanks to [MyGo](https://github.com/egoist/mygo).
 - Saved passwords, key passphrases and tokens encrypted on disk.
 - Finds a local Docker daemon and adds a config for it on first launch.
 - Program status (OSC 7501): session row icons show what long-running
   programs are doing; hover for the message.
+- Coding agents are recognized from what they report and the title they set:
+  Claude Code, Codex, Gemini, OpenCode, Copilot, Cursor, Aider, Cline, Qwen,
+  Kimi, Amp, Goose, Droid and Kiro show their logo in the sidebar and their
+  name in the terminal's title bar.
+- Notifications when a session needs you: a program that is blocked on
+  you, fails or finishes notifies you while you look elsewhere, with a
+  click that brings its session forward. Command+J (Control+Shift+J
+  elsewhere) jumps to the next one, and the app icon counts them.
 - Program resume (OSC 7577): a program that is gone comes back with the
   command it asked for, from File > Resume Programs….
 - Find in the terminal's title bar, and a download reminder at the foot of
@@ -181,6 +199,34 @@ status working "Syncing photos"
 rsync -a ~/Photos backup:/photos && status done "Photos synced" || status error "rsync failed"
 ```
 
+# Agents
+
+A session is marked with the coding agent it runs, when the app knows it:
+the program's `app` in a Program Status report, the name a terminal title
+starts with (as `✳ Claude Code`), or, for a local session started with the
+agent's own command as a resumed one, that command. The agent's logo shows
+beside the session in the sidebar, from [Simple Icons](https://simpleicons.org),
+or its letter when Simple Icons has no logo; its state stays a dot on the
+mark, and the terminal's title bar names the agent. Notifications about the
+session name the agent too.
+
+The agents the app knows by name are Claude Code, Codex, Gemini, OpenCode,
+Copilot, Cursor, Aider, Cline, Qwen, Kimi, Amp, Goose, Droid and Kiro.
+
+# Sessions that need you
+
+A session whose program is `blocked`, `error` or `done` asks for the user:
+its row shows what the program said under its name, the host wears the
+same mark, and the count of them sits beside the sidebar's search field.
+The app icon carries the count too.
+
+When such a session arrives while you are looking at another one, or while
+the app is in the background, GoShell shows a desktop notification with the
+program's message; a click brings the window forward and shows the session.
+Command+J (Control+Shift+J on Windows and Linux) jumps to the next session
+that needs you, a blocked one first, and says so when none does. Typing in
+a terminal dismisses its `done` and `error` records, as the protocol asks.
+
 # Program resume
 
 GoShell speaks the [Program Resume Protocol](https://www.superlogical.com/rex/docs/build/program-resume)
@@ -199,19 +245,35 @@ the app, so a program can come back after a restart; closing its tab on
 purpose drops it. A program reports again when it wants to be brought back
 once more.
 
-# Appearance and language
+# Appearance and settings
 
-The foot of the host sidebar has a palette button that opens the color themes
-with a preview of each, a moon or sun button that switches between the light
-and the dark appearance, a `中文`/`EN` button that switches the language, and
-About. The terminal's title bar holds the sidebars' buttons, the session's
-name and Find; an update reminder sits at the foot of the sidebar; New
-Command is in the File menu. The View menu has the same choices, with
-"System" to follow the desktop's appearance and languages.
+File > Settings… (Command+,), or the gear at the foot of the host sidebar,
+opens the Settings dialog. It has five pages:
 
-View > Terminal Theme… chooses one of the themes Ghostty ships, or returns
-the terminals to the card's own colors. Every choice is kept for the next
-launches.
+- General: whether a new local session starts in your home or in the folder
+  of the local session shown, and whether terminal URLs open in the built-in
+  web tab or in the system's browser.
+- Appearance: the system, light or dark appearance; the language; and the
+  six color themes, each with a preview of the appearance the window shows.
+- Terminal: the terminal's font family, size, weight and line height,
+  whether a selection is copied as it ends, and a Ghostty theme for the
+  light appearance and one for the dark, or Default for the window's own
+  colors, with a live preview of all of them.
+- Sidebar: whether the host and file sidebars show, and whether the files
+  follow the shell's folder.
+- Notifications: which states notify you, whether they play a sound, the
+  count on the app icon, and whether it bounces.
+
+Every change applies to the open terminals and windows at once, and is kept
+for the next launches. The foot of the host sidebar keeps the palette, the
+moon or sun and the `中文`/`EN` buttons as shortcuts: the palette opens the
+Appearance page, and the others still switch the appearance or language.
+The View menu has the same choices, with "System" to follow the desktop's
+appearance and languages; View > Terminal Theme… opens the Terminal page.
+
+The terminal's title bar holds the sidebars' buttons, the session's name and
+Find; an update reminder sits at the foot of the sidebar; New Command is in
+the File menu.
 
 # Local Docker
 

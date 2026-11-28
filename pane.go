@@ -91,6 +91,28 @@ func webTitle(raw string) string {
 	return strings.TrimPrefix(u.Host, "www.")
 }
 
+// webTabTarget is where a link a page asks to open in a window of its own
+// goes: the same tab, when it is a web address. A relative one resolves
+// against the page it is on; anything else, as mailto: or a file:, is left
+// alone.
+func webTabTarget(current, requested string) (string, bool) {
+	u, err := url.Parse(requested)
+	if err != nil {
+		return "", false
+	}
+	if u.Scheme == "" {
+		base, err := url.Parse(current)
+		if err != nil || base.Scheme == "" {
+			return "", false
+		}
+		u = base.ResolveReference(u)
+	}
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return "", false
+	}
+	return u.String(), true
+}
+
 // selectedPane is the pane tab that shows.
 func (w *Window) selectedPane() *paneTab {
 	if w.paneSel < 0 || w.paneSel >= len(w.paneTabs) {
@@ -164,6 +186,30 @@ func (w *Window) openWeb(raw string) {
 // watchWeb follows a page's title, address and load into its tab.
 func (w *Window) watchWeb(web *webTab) {
 	page := web.wv.Page()
+	// A link that asks for a window of its own, as target="_blank" does,
+	// stays in this tab: the pane has one page, and the system's browser
+	// is not to take the click.
+	page.SetWindowOpenHandler(func(req mygo.WindowOpenRequest) *mygo.WindowOptions {
+		// a script's pop-up is not a click, and is refused
+		if !req.UserInitiated {
+			return nil
+		}
+		target, ok := webTabTarget(web.url, req.URL)
+		if !ok {
+			return nil
+		}
+		w.onMain(func() {
+			if web.wv == nil {
+				return
+			}
+			web.loading, web.err, web.url = true, "", target
+			if err := page.LoadURL(target); err != nil {
+				web.loading, web.err = false, err.Error()
+			}
+			w.invalidate()
+		})
+		return nil
+	})
 	page.OnPageTitleUpdated(func(e *mygo.TitleEvent) {
 		// the window keeps the session's name, not the page's
 		e.PreventDefault()
@@ -222,6 +268,7 @@ func (w *Window) removePaneTab(i int) {
 	tab := w.paneTabs[i]
 	if tab.web != nil && tab.web.wv != nil {
 		tab.web.wv.Destroy()
+		tab.web.wv = nil
 	}
 	w.paneTabs = append(w.paneTabs[:i], w.paneTabs[i+1:]...)
 	if w.paneSel >= len(w.paneTabs) {
@@ -242,6 +289,7 @@ func (w *Window) closePanes() {
 	for _, tab := range w.paneTabs {
 		if tab.web != nil && tab.web.wv != nil {
 			tab.web.wv.Destroy()
+			tab.web.wv = nil
 		}
 	}
 	w.paneTabs = nil
@@ -250,6 +298,9 @@ func (w *Window) closePanes() {
 
 // syncMenus enables the file commands the window can run now.
 func (w *Window) syncMenus() {
+	for i, item := range w.sessionItems {
+		item.SetEnabled(i < len(w.tabs))
+	}
 	if w.menuSave == nil {
 		return
 	}
@@ -263,6 +314,10 @@ func (w *Window) syncMenus() {
 func (w *Window) openLink(tab *Tab, link string) bool {
 	if u, err := url.Parse(link); err == nil && u.Host != "" &&
 		(u.Scheme == "http" || u.Scheme == "https") {
+		if w.linkTarget == "browser" {
+			// leave it to the terminal, which asks the system to open it
+			return false
+		}
 		w.openWeb(link)
 		return true
 	}

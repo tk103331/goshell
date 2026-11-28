@@ -20,8 +20,10 @@ Docker 和 Kubernetes 主机，在主机下打开终端会话，并把这些主�
   内置代码编辑器中打开（语法高亮、查找替换、可切换自动换行，并能保存回
   本地、SSH 服务器、容器或 Pod）；右键菜单也可用系统默认应用打开。
 - Command+单击（其他平台 Control+单击）终端中的 URL，会在右侧面板用
-  WebView 打开，支持后退、前进、刷新和在系统浏览器中打开；单击命令行
-  输出的文件路径则在内置编辑器中打开该文件。
+  WebView 标签页打开，支持后退、前进、刷新和在系统浏览器中打开；
+  页面内要求新窗口的链接（如 `target="_blank"`）也会在当前 WebView
+  标签页中打开。Settings > General 可以选择终端 URL 使用内置 WebView
+  还是系统浏览器。单击命令行输出的文件路径则在内置编辑器中打开该文件。
 - 右侧边栏支持本地、SSH、Docker 和 Kubernetes 会话，可按终端当前目录
   自动跟随，并可新建文件 / 文件夹、重命名、删除和复制路径。
 - 右侧边栏的 Git 视图分上下两栏：上方是变更文件列表，底部可填写信息并
@@ -35,13 +37,25 @@ Docker 和 Kubernetes 主机，在主机下打开终端会话，并把这些主�
 - Kubernetes 选择框支持搜索命名空间、Pod、容器，并自动选择默认项。
 - 快捷命令以 Chip 显示在终端下方，支持实时预览、图标选择和悬停删除角标。
 - 支持六种颜色主题并提供效果预览，浅色 / 深色外观默认跟随系统。
+- 设置对话框（Command+,）集中管理新会话目录、外观、语言、颜色主题、
+  终端字体族 / 字号 / 字重 / 行高、选中即复制、浅色与深色外观各自的
+  Ghostty 主题、侧栏和通知；修改立即生效。
 - 支持 Ghostty 终端主题。
+- 支持上一个 / 下一个会话（Command+Shift+[ 和 ]，或其他平台的
+  Control+PageUp / PageDown），以及 Command+1 到 9 切换到对应位置的会话。
 - 支持英文和简体中文。
 - 支持 Windows、Linux、macOS，感谢 [MyGo](https://github.com/egoist/mygo)。
 - 保存的密码、私钥口令和 Token 会加密存储。
 - 首次启动时检测本地 Docker daemon，并自动添加配置。
 - 支持 Program Status Protocol（OSC 7501）：会话行图标显示程序状态，
   悬停可查看消息。
+- 根据程序上报的 `app` 和终端标题识别编码 Agent：Claude Code、Codex、
+  Gemini、OpenCode、Copilot、Cursor、Aider、Cline、Qwen、Kimi、Amp、
+  Goose、Droid 和 Kiro 会在侧栏显示图标，在终端标题栏显示名称。
+- 会话需要你时发送通知：程序等待你处理、出错或完成时，如果你正在
+  别的会话或应用在后台，GoShell 会弹出桌面通知，点击即可回到该会话。
+  Command+J（其他平台为 Control+Shift+J）跳到下一个需要处理的会话，
+  应用图标上显示数量。
 - 支持 Program Resume Protocol（OSC 7577）：程序退出后可带着它指定的
   命令，从 File > Resume Programs… 恢复。
 - 终端标题栏支持查找；检测到新版本时，左侧栏底部显示下载提醒。
@@ -155,6 +169,30 @@ status working "Syncing photos"
 rsync -a ~/Photos backup:/photos && status done "Photos synced" || status error "rsync failed"
 ```
 
+# Agent
+
+如果 GoShell 认识会话中运行的编码 Agent，就会给会话加上标记：来源可以是
+Program Status 上报中的 `app`、终端标题开头的名称（例如 `✳ Claude Code`），
+或者本地会话以 Agent 自己的命令启动时（例如恢复的程序）该命令名。侧栏
+会话行显示 Agent 的图标（来自 [Simple Icons](https://simpleicons.org)，
+没有图标时显示字母标记），状态以图标上的小圆点表示，终端标题栏显示
+Agent 名称，相关通知也会带上 Agent 名称。
+
+目前识别 Claude Code、Codex、Gemini、OpenCode、Copilot、Cursor、Aider、
+Cline、Qwen、Kimi、Amp、Goose、Droid 和 Kiro。
+
+# 需要你处理的会话
+
+当程序处于 `blocked`、`error` 或 `done` 状态时，这个会话就需要你处理：
+会话行会在名称下方显示程序的消息，主机行显示同样的标记，侧栏搜索框
+旁边显示数量，应用图标上也会带上这个数量。
+
+如果你正在查看别的会话，或应用在后台，GoShell 会弹出桌面通知，显示
+程序的消息；点击通知会把窗口带到前台并切换到该会话。Command+J
+（Windows 和 Linux 上为 Control+Shift+J）跳到下一个需要处理的会话，
+优先跳到 `blocked` 的会话；没有这样的会话时会提示你。在终端中输入会
+清除 `done` 和 `error` 记录，与协议一致。
+
 # 程序恢复
 
 GoShell 支持 [Program Resume Protocol](https://www.superlogical.com/rex/docs/build/program-resume)
@@ -169,16 +207,28 @@ GoShell 支持 [Program Resume Protocol](https://www.superlogical.com/rex/docs/b
 应用重启后保留，因此程序能在重启后恢复；但用户主动关闭其标签页时记录会被
 丢弃。若程序希望再次被恢复，它会重新上报。
 
-# 外观与语言
+# 外观与设置
 
-主机侧栏底部有调色板按钮，用于打开带效果预览的颜色主题选择框；还有月亮 /
-太阳按钮切换浅色和深色主题，`中文`/`EN` 按钮切换语言，以及关于按钮。终端
-标题栏包含左右栏切换、会话名与查找，可用更新提醒位于左侧栏底部；
-新建快捷命令位于 File 菜单中。View 菜单提供相同的主题、语言和终端主题选项，
-“System” 表示跟随系统外观和语言。
+通过 File > Settings…（Command+,）或主机侧栏底部的齿轮按钮打开设置对话框。
+设置分为五页：
 
-View > Terminal Theme… 可以选择 Ghostty 内置的终端主题，或恢复为卡片默认配色。
-所有选择都会保存到下次启动。
+- 通用：新建本地会话时从用户主目录开始，还是从当前本地会话所在目录开始；
+  以及终端 URL 使用内置 Web 标签页还是系统浏览器打开。
+- 外观：跟随系统 / 浅色 / 深色外观、语言，以及六种颜色主题；每个主题
+  都会按当前外观显示预览。
+- 终端：终端字体族、字号、字重、行高、选中即复制，以及浅色外观和深色
+  外观各自的 Ghostty 主题；选择“默认”则使用窗口自身的配色，并有实时预览。
+- 侧栏：是否显示主机侧栏和文件侧栏，以及文件侧栏是否跟随 shell 目录。
+- 通知：哪些状态需要通知、是否播放提示音、应用图标是否显示数量、
+  是否弹跳图标。
+
+所有修改都会立即应用到已打开的终端和窗口，并保存到下次启动。主机侧栏
+底部保留调色板、月亮 / 太阳和 `中文`/`EN` 按钮作为快捷入口：调色板打开
+“外观”页，另外两个仍然直接切换外观或语言。View 菜单提供相同的选项，
+“System” 表示跟随系统外观和语言；View > Terminal Theme… 打开“终端”页。
+
+终端标题栏包含左右栏切换、会话名与查找，可用更新提醒位于左侧栏底部；
+新建快捷命令位于 File 菜单中。
 
 # 本地 Docker
 

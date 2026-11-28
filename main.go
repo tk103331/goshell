@@ -2,7 +2,9 @@ package main
 
 import (
 	_ "embed"
+	"fmt"
 	"log"
+	"runtime"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/i18n"
@@ -74,6 +76,26 @@ func main() {
 	}
 }
 
+// attentionAccelerator is the shortcut that jumps to the next session
+// that needs the user: Command+J on macOS, as Kero has it, and
+// Control+Shift+J elsewhere, where Control+J is the terminal's line feed.
+func attentionAccelerator() string {
+	if runtime.GOOS == "darwin" {
+		return "CmdOrCtrl+J"
+	}
+	return "Ctrl+Shift+J"
+}
+
+// sessionAccelerators are the shortcuts of the previous and the next
+// session, as Kero has them: Command+Shift+[ and ] on macOS, and the page
+// keys with Control elsewhere, where the brackets type into the shell.
+func sessionAccelerators() (previous, next string) {
+	if runtime.GOOS == "darwin" {
+		return "Cmd+Shift+[", "Cmd+Shift+]"
+	}
+	return "Ctrl+PageUp", "Ctrl+PageDown"
+}
+
 // setMenus builds the app's menu bar in the language the app shows: File
 // for what the toolbar does, with keyboard shortcuts, Edit with the
 // standard roles, View with the appearance, the language, the terminal
@@ -122,6 +144,20 @@ func setMenus(w *Window) {
 		})
 	}
 
+	sessions := make([]*mygo.MenuItem, 0, 9)
+	for i := 1; i <= 9; i++ {
+		i := i
+		sessions = append(sessions, &mygo.MenuItem{
+			Label:       fmt.Sprintf("%s %d", locales.MenuGoToSession(), i),
+			Accelerator: fmt.Sprintf("CmdOrCtrl+%d", i),
+			Click: func(*mygo.MenuItem, *mygo.Window) {
+				w.selectSessionAt(i - 1)
+			},
+		})
+	}
+	w.sessionItems = sessions
+	prevSession, nextSession := sessionAccelerators()
+
 	view := []*mygo.MenuItem{
 		{Label: locales.MenuAppearance(), Submenu: appearance},
 		{Label: locales.MenuToggleAppearance(), Accelerator: "{{SECRET_9px2wm4q}}", Click: func(*mygo.MenuItem, *mygo.Window) {
@@ -129,7 +165,7 @@ func setMenus(w *Window) {
 		}},
 		{Label: locales.MenuLanguage(), Submenu: language},
 		{Label: locales.MenuTerminalTheme(), Click: func(*mygo.MenuItem, *mygo.Window) {
-			w.openThemeDialog()
+			w.openSettings("terminal")
 		}},
 		mygo.Separator(),
 		{Label: locales.MenuToggleSidebar(), Accelerator: "CmdOrCtrl+B", Click: func(*mygo.MenuItem, *mygo.Window) {
@@ -139,6 +175,17 @@ func setMenus(w *Window) {
 			w.toggleFiles()
 		}},
 		mygo.Separator(),
+		{Label: locales.MenuPreviousSession(), Accelerator: prevSession, Click: func(*mygo.MenuItem, *mygo.Window) {
+			w.selectOffset(-1)
+		}},
+		{Label: locales.MenuNextSession(), Accelerator: nextSession, Click: func(*mygo.MenuItem, *mygo.Window) {
+			w.selectOffset(1)
+		}},
+		{Label: locales.MenuGoToSession(), Submenu: sessions},
+		mygo.Separator(),
+		{Label: locales.MenuJumpAttention(), Accelerator: attentionAccelerator(), Click: func(*mygo.MenuItem, *mygo.Window) {
+			w.jumpToAttention()
+		}},
 		{Label: locales.MenuFind(), Accelerator: "CmdOrCtrl+F", Click: func(*mygo.MenuItem, *mygo.Window) {
 			w.toggleFind()
 		}},
@@ -168,6 +215,10 @@ func setMenus(w *Window) {
 			}},
 			{Label: locales.MenuNewCommand(), Accelerator: "CmdOrCtrl+E", Click: func(*mygo.MenuItem, *mygo.Window) {
 				w.openNewCmd()
+			}},
+			mygo.Separator(),
+			{Label: locales.MenuSettings(), Accelerator: "CmdOrCtrl+,", Click: func(*mygo.MenuItem, *mygo.Window) {
+				w.openSettings("")
 			}},
 			mygo.Separator(),
 			saveItem,
