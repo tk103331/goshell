@@ -9,7 +9,7 @@ require (
 	github.com/pkg/sftp v1.13.13
 	github.com/tk103331/stream v1.0.2
 	golang.org/x/crypto v0.59.0
-	k8s.io/api v0.37.2
+	k8s.io/api v0.37.3
 	k8s.io/apimachinery v0.37.3
 	k8s.io/client-go v0.37.2
 )
