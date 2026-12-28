@@ -5,7 +5,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/docker/docker/client"
+	"github.com/moby/moby/client"
 	"goshell/locales"
 )
 
@@ -50,7 +50,7 @@ func (w *Window) detectLocalDocker() {
 
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()
-		if _, err := cli.Ping(ctx); err != nil {
+		if _, err := cli.Ping(ctx, client.PingOptions{}); err != nil {
 			// Docker may start later: ask again on the next launch
 			return
 		}

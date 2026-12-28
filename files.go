@@ -15,9 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/client"
-	"github.com/docker/docker/pkg/stdcopy"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/client"
 	"github.com/pkg/sftp"
 	"golang.org/x/crypto/ssh"
 	corev1 "k8s.io/api/core/v1"
@@ -571,7 +570,7 @@ func (f *dockerFiles) List(ctx context.Context, dir string) ([]fileEntry, error)
 }
 
 func (f *dockerFiles) run(ctx context.Context, cmd []string) (string, string, error) {
-	execID, err := f.cli.ContainerExecCreate(ctx, f.id, container.ExecOptions{
+	execID, err := f.cli.ExecCreate(ctx, f.id, client.ExecCreateOptions{
 		AttachStdout: true,
 		AttachStderr: true,
 		Cmd:          cmd,
@@ -579,7 +578,7 @@ func (f *dockerFiles) run(ctx context.Context, cmd []string) (string, string, er
 	if err != nil {
 		return "", "", err
 	}
-	attach, err := f.cli.ContainerExecAttach(ctx, execID.ID, container.ExecStartOptions{})
+	attach, err := f.cli.ExecAttach(ctx, execID.ID, client.ExecAttachOptions{})
 	if err != nil {
 		return "", "", err
 	}
@@ -589,7 +588,7 @@ func (f *dockerFiles) run(ctx context.Context, cmd []string) (string, string, er
 	if _, err := stdcopy.StdCopy(&stdout, &stderr, attach.Reader); err != nil {
 		return stdout.String(), stderr.String(), err
 	}
-	inspect, err := f.cli.ContainerExecInspect(ctx, execID.ID)
+	inspect, err := f.cli.ExecInspect(ctx, execID.ID, client.ExecInspectOptions{})
 	if err == nil && inspect.ExitCode != 0 {
 		return stdout.String(), stderr.String(), fmt.Errorf("exit status %d", inspect.ExitCode)
 	}
@@ -628,7 +627,7 @@ func (f *dockerFiles) Remove(ctx context.Context, p string, dir bool) error {
 
 // feed runs a command with stdin in this container.
 func (f *dockerFiles) feed(ctx context.Context, cmd []string, stdin io.Reader) (string, error) {
-	execID, err := f.cli.ContainerExecCreate(ctx, f.id, container.ExecOptions{
+	execID, err := f.cli.ExecCreate(ctx, f.id, client.ExecCreateOptions{
 		AttachStdin:  true,
 		AttachStdout: true,
 		AttachStderr: true,
@@ -637,7 +636,7 @@ func (f *dockerFiles) feed(ctx context.Context, cmd []string, stdin io.Reader) (
 	if err != nil {
 		return "", err
 	}
-	attach, err := f.cli.ContainerExecAttach(ctx, execID.ID, container.ExecStartOptions{})
+	attach, err := f.cli.ExecAttach(ctx, execID.ID, client.ExecAttachOptions{})
 	if err != nil {
 		return "", err
 	}
@@ -663,7 +662,7 @@ func (f *dockerFiles) feed(ctx context.Context, cmd []string, stdin io.Reader) (
 	if err != nil {
 		return stderr.String(), err
 	}
-	inspect, err := f.cli.ContainerExecInspect(ctx, execID.ID)
+	inspect, err := f.cli.ExecInspect(ctx, execID.ID, client.ExecInspectOptions{})
 	if err == nil && inspect.ExitCode != 0 {
 		return stderr.String(), fmt.Errorf("exit status %d", inspect.ExitCode)
 	}

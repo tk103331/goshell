@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/client"
 	"github.com/egoist/mygo/plugins/terminal"
 	"github.com/egoist/mygo/ui"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/client"
 	"goshell/locales"
 )
 
@@ -83,9 +83,9 @@ func (st *dockerDialog) load() {
 	st.win.onMain(func() { st.loading, st.err = true, nil })
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	conts, err := st.cli.ContainerList(ctx, container.ListOptions{})
+	list, err := st.cli.ContainerList(ctx, client.ContainerListOptions{})
 	st.win.onMain(func() {
-		st.conts, st.err, st.loaded, st.loading = conts, err, true, false
+		st.conts, st.err, st.loaded, st.loading = list.Items, err, true, false
 	})
 }
 
@@ -221,8 +221,8 @@ func (st *dockerDialog) connect(contID string) {
 	defer cancel()
 	// the marker lets the file sidebar find this shell's /proc entry
 	token := fmt.Sprintf("goshell-%d", time.Now().UnixNano())
-	execID, err := st.cli.ContainerExecCreate(ctx, contID, container.ExecOptions{
-		Tty:          true,
+	execID, err := st.cli.ExecCreate(ctx, contID, client.ExecCreateOptions{
+		TTY:          true,
 		AttachStdin:  true,
 		AttachStderr: true,
 		AttachStdout: true,
@@ -233,7 +233,7 @@ func (st *dockerDialog) connect(contID string) {
 		st.win.showError(err)
 		return
 	}
-	attach, err := st.cli.ContainerExecAttach(ctx, execID.ID, container.ExecStartOptions{Tty: true})
+	attach, err := st.cli.ExecAttach(ctx, execID.ID, client.ExecAttachOptions{TTY: true})
 	if err != nil {
 		st.win.showError(err)
 		return
@@ -266,8 +266,9 @@ type dockerConn struct {
 func (c *dockerConn) Resize(cols, rows int) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	return c.cli.ContainerExecResize(ctx, c.execID, container.ResizeOptions{
+	_, err := c.cli.ExecResize(ctx, c.execID, client.ExecResizeOptions{
 		Width:  uint(cols),
 		Height: uint(rows),
 	})
+	return err
 }
